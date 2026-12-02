@@ -335,10 +335,15 @@ describe('sanitizeImageUrl', () => {
     expect(sanitizeImageUrl('data:image/png;base64,iVBORw0KGgo=')).toBe('data:image/png;base64,iVBORw0KGgo=')
   })
 
-  it('blocks javascript: and other unsafe protocols', () => {
+  it('blocks javascript:, data:image/svg+xml and other unsafe URLs', () => {
     expect(sanitizeImageUrl('javascript:alert(1)')).toBe('')
     expect(sanitizeImageUrl('data:text/html,<script>alert(1)</script>')).toBe('')
+    expect(sanitizeImageUrl('data:image/svg+xml,<svg onload=alert(1)>')).toBe('')
+    expect(sanitizeImageUrl('data:image/svg+xml;base64,PHN2Zz4=')).toBe('')
     expect(sanitizeImageUrl('vbscript:msgbox(1)')).toBe('')
+    expect(sanitizeImageUrl('https://invalid url with spaces')).toBe('')
+    expect(sanitizeImageUrl('https://example.com/my photo.jpg')).toBe('https://example.com/my%20photo.jpg')
+    expect(sanitizeImageUrl('not-a-valid-url')).toBe('')
   })
 
   it('returns empty string for null, undefined or empty input', () => {
