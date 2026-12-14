@@ -39,7 +39,7 @@ const mockDrivers = [
     phone: '11987654321',
     cnh: '12345678',
     cnh_category: 'E',
-    cnh_expiration: '2026-12-31',
+    cnh_expiration: '2099-12-31',
     status: 'active',
     created_at: '2024-01-01T00:00:00Z',
   },
