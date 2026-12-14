@@ -32,7 +32,7 @@ import {
   formatMileage,
   formatDateTime,
   cn,
-  sanitizeImageUrl,
+  dataImageUrlToBlob,
 } from '../../lib/utils'
 import { getNetworkDate, formatNetworkDateTime } from '../../lib/server-time'
 import type { Trip, ChecklistPhoto, Driver } from '../../types'
@@ -41,6 +41,35 @@ import type { Trip, ChecklistPhoto, Driver } from '../../types'
 interface ReturnOccurrence {
   description: string
   severity: 'low' | 'medium' | 'high' | 'critical'
+}
+
+function ReturnPhotoThumbnail({ photo }: { photo: Partial<ChecklistPhoto> }) {
+  const [objectUrl, setObjectUrl] = useState<string>('')
+
+  useEffect(() => {
+    const blob = dataImageUrlToBlob(photo.url || photo.storage_path)
+    if (!blob || typeof URL.createObjectURL !== 'function') {
+      setObjectUrl('')
+      return
+    }
+    const url = URL.createObjectURL(blob)
+    setObjectUrl(url)
+    return () => {
+      if (typeof URL.revokeObjectURL === 'function') {
+        URL.revokeObjectURL(url)
+      }
+    }
+  }, [photo.url, photo.storage_path])
+
+  if (!objectUrl) return null
+
+  return (
+    <img
+      src={objectUrl}
+      alt={photo.description || 'Foto do retorno'}
+      className="h-full w-full object-cover"
+    />
+  )
 }
 
 const STEPS = [
@@ -839,11 +868,7 @@ export function TripReturnPage() {
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                     {photos.map((photo, idx) => (
                       <div key={idx} className="relative aspect-square rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
-                        <img
-                          src={sanitizeImageUrl(photo.url || photo.storage_path)}
-                          alt={photo.description || 'Foto do retorno'}
-                          className="h-full w-full object-cover"
-                        />
+                        <ReturnPhotoThumbnail photo={photo} />
                         {photo.description && (
                           <div className="absolute inset-x-0 bottom-0 bg-black/60 px-1.5 py-0.5 text-[10px] text-white truncate">
                             {photo.description}

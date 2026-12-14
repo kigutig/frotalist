@@ -24,6 +24,7 @@ import {
   CHECKLIST_STATUS_LABELS,
   MAINTENANCE_STATUS_LABELS,
   sanitizeImageUrl,
+  dataImageUrlToBlob,
 } from '../utils'
 
 // ---- formatDate ----
@@ -351,5 +352,30 @@ describe('sanitizeImageUrl', () => {
     expect(sanitizeImageUrl(undefined)).toBe('')
     expect(sanitizeImageUrl('')).toBe('')
     expect(sanitizeImageUrl('   ')).toBe('')
+  })
+})
+
+// ---- dataImageUrlToBlob ----
+describe('dataImageUrlToBlob', () => {
+  it('converts a valid base64 raster data image URL into a Blob', () => {
+    const blob = dataImageUrlToBlob('data:image/png;base64,iVBORw0KGgo=')
+    expect(blob).toBeInstanceOf(Blob)
+    expect(blob?.type).toBe('image/png')
+    expect(blob?.size).toBeGreaterThan(0)
+  })
+
+  it('normalizes image/jpg to image/jpeg', () => {
+    const blob = dataImageUrlToBlob('data:image/jpg;base64,AQID')
+    expect(blob).toBeInstanceOf(Blob)
+    expect(blob?.type).toBe('image/jpeg')
+  })
+
+  it('rejects svg, html, javascript, and non-data URLs', () => {
+    expect(dataImageUrlToBlob('data:image/svg+xml;base64,PHN2Zz4=')).toBeNull()
+    expect(dataImageUrlToBlob('data:text/html,<script>alert(1)</script>')).toBeNull()
+    expect(dataImageUrlToBlob('javascript:alert(1)')).toBeNull()
+    expect(dataImageUrlToBlob('https://example.com/photo.jpg')).toBeNull()
+    expect(dataImageUrlToBlob(null)).toBeNull()
+    expect(dataImageUrlToBlob('')).toBeNull()
   })
 })

@@ -248,6 +248,34 @@ export function truncate(str: string, maxLength = 50): string {
 
 const SAFE_DATA_IMAGE_REGEX = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i
 
+const SAFE_DATA_IMAGE_MIME_MAP: Record<string, string> = {
+  png: 'image/png',
+  jpeg: 'image/jpeg',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+}
+
+export function dataImageUrlToBlob(url?: string | null): Blob | null {
+  if (!url) return null
+  const match = SAFE_DATA_IMAGE_REGEX.exec(url.trim())
+  if (!match) return null
+
+  const mime = SAFE_DATA_IMAGE_MIME_MAP[match[1].toLowerCase()]
+  if (!mime) return null
+
+  try {
+    const binary = atob(match[2])
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i)
+    }
+    return new Blob([bytes], { type: mime })
+  } catch {
+    return null
+  }
+}
+
 export function sanitizeImageUrl(url?: string | null): string {
   if (!url) return ''
   const trimmed = url.trim()
